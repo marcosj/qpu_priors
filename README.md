@@ -8,6 +8,8 @@ $$(1 - 2p_{uv})^2 = \frac{\langle x_u \rangle \langle x_v \rangle}{\langle x_u x
 
 Tested on a `d=3, r=1` bit-flip repetition code under `SI1000(p=0.005)` noise (`200k` calibration shots, `100k` test shots decoded with `ldpc.BpLsdDecoder`), empirical correlation calibration matches `stim`'s exact analytical DEM priors within **`0.000759`** and achieves **identical** logical error rate (`632/100000`).
 
+Parity, residual, and \(\mathcal{O}(1/\sqrt{N_{\text{shots}}})\) convergence dashboard
+
 ![Tanner-Graph Empirical Prior Calibration](docs/img/priors.svg)
 
 ## Install & Run
@@ -18,7 +20,8 @@ cd qpu_priors
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python priors.py
+python priors.py [-c circuit] [-o output.npz]
+python viz.py [output.npz]
 ```
 
 ## Output
@@ -38,3 +41,7 @@ Max abs diff: 0.000759
 LER (Stim exact): 632/100000 = 0.006320
 LER (Calibrated): 632/100000 = 0.006320
 ```
+
+# ToDo
+- Add QPU input
+- Code agnostic Tanner graph
