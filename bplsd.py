@@ -30,5 +30,6 @@ def decode(
         e_hat = bplsd.decode(dets[idx])
         preds[idx] = int((e_hat @ model.obs_vec) & 1)
 
+    observables = np.asarray(observables).ravel()
     errors = int(np.sum(preds != observables))
     return errors, shots
