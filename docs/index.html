@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qpu_priors - Empirical Decoder Prior Calibration</title>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="../style.css">
+    <script id="MathJax-script" async src="cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+    <section class="wide-section">
+        <div class="sticky-nav">
+            <a href="../index.html" class="btn">↩ 🏠</a>
+            <a href="https://github.com" class="btn" target="_blank" style="display: inline-flex; align-items: center; gap: 8px;">
+                <span>Open on</span>
+                <i class="fa-brands fa-github"></i>
+                <span>↗</span>
+            </a>
+        </div>
+
+        <h1>qpu_priors</h1>
+        <p class="subtitle">Empirical Decoder Prior Calibration from Syndrome Shots</p>
+
+        <div class="tech-tags" style="margin: 1rem 0;">
+            <span class="tag">Python</span>
+            <span class="tag">Qiskit</span>
+            <span class="tag">Stim</span>
+            <span class="tag">LDPC / BP+LSD</span>
+            <span class="tag">Quantum Error Correction</span>
+        </div>
+
+        <h2>Overview</h2>
+        <p>
+            Physical quantum processors exhibit non-uniform error rates, readout asymmetries, and temporal drift across qubits that diverge from idealized circuit-level noise models. This toolkit reconstructs space-time Tanner-graph edge probabilities directly from measured syndrome correlations without relying on static analytical assumptions.
+        </p>
+
+        <h2>Correlation Method</h2>
+        <p>
+            By mapping binary detector outcomes \(D_u \in \{0, 1\}\) to spin variables \(x_u = 1 - 2D_u \in \{+1, -1\}\), pairwise error probabilities \(p_{uv}\) along Tanner-graph edges are recovered from first- and second-order detector moments:
+        </p>
+        <div style="text-align: center; margin: 1.5rem 0; overflow-x: auto;">
+            \[ (1 - 2p_{uv})^2 = \frac{\langle x_u \rangle \langle x_v \rangle}{\langle x_u x_v \rangle} \]
+        </div>
+
+        <h2>Calibration & Convergence Dashboard</h2>
+        <p>
+            Evaluated on a distance-3 repetition code under circuit-level noise (200k calibration shots, 100k evaluation shots decoded via BP+LSD), the empirical priors match exact analytical detector error models within \(7.59 \times 10^{-4}\) and achieve an identical logical error rate of \(6.32 \times 10^{-3}\).
+        </p>
+        <figure style="margin: 1.5rem 0; text-align: center;">
+            <img src="img/priors.svg" alt="Tanner-Graph Empirical Prior Calibration Dashboard" style="max-width: 100%; height: auto; border-radius: 8px;">
+            <figcaption style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;">
+                Parity comparison, residual error, and \(\mathcal{O}(1/\sqrt{N_{\text{shots}}})\) convergence across shot counts.
+            </figcaption>
+        </figure>
+
+        <h2>Architecture & Roadmap</h2>
+        <ul>
+            <li><strong>Core Modules:</strong> Separates Tanner-graph extraction (<code>tanner.py</code>), moment-based prior estimation (<code>priors.py</code>), BP+LSD decoding (<code>bplsd.py</code>), and convergence plotting (<code>viz.py</code>).</li>
+            <li><strong>Next Milestones:</strong> Integrating direct QPU shot ingestion and generalizing graph construction to arbitrary stabilizer codes.</li>
+        </ul>
+    </section>
+</body>
+</html>
