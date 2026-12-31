@@ -1,35 +1,35 @@
+from typing import Any
+
 import numpy as np
 from ldpc import BpLsdDecoder
+from tanner import TannerModel
 
 DECODER_NAME = "BpLsdDecoder"
 DECODER_SETTINGS = {
-    "max_iter": 30,
-    "bp_method": "minimum_sum",
-    "ms_scaling_factor": 0.625,
-    "schedule": "serial",
-    "random_schedule_seed": 0,
+    "max_iterations": 30,
+    "check_update": "MinSum",
+    "min_sum_normalization": 1,
+    "schedule": "SerialHorizontalCheckwise",
     "lsd_order": 0,
     "lsd_method": "LSD_0",
 }
 
 
-def get_decoder(model: TannerModel, base_probs: np.ndarray) -> BpLsdDecoder:
-    return BpLsdDecoder(model.H, error_channel=base_probs, **DECODER_SETTINGS)
+def get_decoder(model: TannerModel, base_probs: np.ndarray) -> Any:
+    return BpLsdDecoder(model.H, channel_probs=base_probs, **DECODER_SETTINGS)
 
 
 def decode(
-    bplsd: BpLsdDecoder,
+    decod: Any,
     model: TannerModel,
     dets: np.ndarray,
     observables: np.ndarray,
 ) -> tuple[int, int]:
     """Decode detector shots with BP(minsum)+LSD and return `(errors, shots)`."""
     shots = len(dets)
-    preds = np.empty(shots, dtype=np.uint8)
-    for idx in range(shots):
-        e_hat = bplsd.decode(dets[idx])
-        preds[idx] = int((e_hat @ model.obs_vec) & 1)
-
-    observables = np.asarray(observables).ravel()
+    e_hat = decod.batch_decode(dets)
+    preds = (e_hat @ model.obs_vec) & 1
     errors = int(np.sum(preds != observables))
+    obs = np.asarray(observables).ravel()
+    errors = int(np.sum(preds != obs))
     return errors, shots
